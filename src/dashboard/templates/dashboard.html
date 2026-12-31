@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel chain {{ '' if chain.ok else 'broken' }} p-3 mb-3">
+  <div class="links" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <h1 class="h4 mt-2 mb-1">{{ 'Audit chain intact' if chain.ok else 'Audit chain broken at entry %s' % chain.bad_id }}</h1>
+  <div>{{ chain.checked }} entries verified: {{ chain.reason }}.</div>
+</section>
+
+<p>{{ total }} events in total: <span class="block">{{ counts.block }} blocked</span>,
+  <span class="alert-action">{{ counts.alert }} alerted</span>, <span class="allow">{{ counts.allow }} allowed</span>.</p>
+
+{% if evidence_text %}
+<section class="panel p-3 mb-3">
+  <h2 class="h6">Decrypted evidence for entry {{ evidence_id }} (this access was logged)</h2>
+  <pre class="value mb-2">{{ evidence_text }}</pre>
+  <a href="{{ url_for('dashboard') }}">Hide evidence</a>
+</section>
+{% endif %}
+
+<form method="get" action="{{ url_for('dashboard') }}" class="row g-2 mb-3">
+  {% for name, values in options.items() %}
+  <div class="col-6 col-md-2">
+    <select class="form-select" name="{{ name }}" aria-label="{{ name.replace('_', ' ') }}">
+      <option value="">Any {{ name.replace('_', ' ') }}</option>
+      {% for value in values %}<option value="{{ value }}" {{ 'selected' if selected[name] == value }}>{{ value.replace('_', ' ') }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endfor %}
+  <div class="col-auto">
+    <button class="btn btn-dark">Apply filters</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('dashboard') }}">Clear</a>
+    <a class="btn btn-outline-dark" href="{{ url_for('report', **selected) }}">Export CSV report</a>
+  </div>
+</form>
+
+<div class="panel table-responsive">
+  <table class="table table-sm mb-0">
+    <thead><tr><th>ID</th><th>Time (UTC)</th><th>Source to destination</th><th>Protocol</th><th>Type</th>
+      <th>Risk</th><th>Action</th><th>Masked value and detail</th><th>Entry hash</th><th>Evidence</th></tr></thead>
+    <tbody>
+    {% for e in events %}
+      <tr>
+        <td>{{ e.id }}</td>
+        <td class="text-nowrap">{{ e.ts[:19].replace('T', ' ') }}</td>
+        <td>{{ e.src_ip }} to {{ e.dst_ip }}:{{ e.dst_port }}<br><small>{{ e.dst_host }}</small></td>
+        <td>{{ e.protocol }}</td>
+        <td>{{ e.data_type.replace('_', ' ') }}</td>
+        <td class="{{ e.risk }}">{{ e.risk }}</td>
+        <td class="{{ 'alert-action' if e.action == 'alert' else e.action }}">{{ e.action }}</td>
+        <td><span class="value">{{ e.masked_value }}</span><br><small class="text-secondary">{{ e.detail }}</small></td>
+        <td class="hash" title="{{ e.entry_hash }}">{{ e.entry_hash[:12] }}</td>
+        <td>
+          <details><summary>Decrypt</summary>
+            <form method="post" action="{{ url_for('evidence', event_id=e.id) }}" class="mt-1">
+              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+              <input class="form-control form-control-sm mb-1" type="password" name="password" placeholder="Your password" aria-label="Your password" required>
+              <button class="btn btn-sm btn-outline-danger">Show evidence</button>
+            </form>
+          </details>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="10" class="p-4">No events match. Clear the filters, or run scripts/traffic_generator.py from the client VM.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="small text-secondary mt-2">The table shows the newest 200 matching events. The CSV export includes all of them.</p>
+{% endblock %}

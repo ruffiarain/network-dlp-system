@@ -1,0 +1,6 @@
+# Tested together on Python 3.12. All of these versions support Python 3.10+.
+scapy==2.6.1
+mitmproxy==11.0.2
+flask==3.1.0
+werkzeug==3.1.9
+cryptography==44.0.3

@@ -1,0 +1,29 @@
+{
+  "internal_networks": ["192.168.50.0/24"],
+  "trusted_destinations": ["192.168.60.200", "trusted.iqra.lab", "*.internal.iqra.lab"],
+  "default_action": "allow",
+  "rules": {
+    "cnic":        {"enabled": true, "risk": "high",   "action": "block"},
+    "credit_card": {"enabled": true, "risk": "high",   "action": "block"},
+    "api_key":     {"enabled": true, "risk": "high",   "action": "block"},
+    "password":    {"enabled": true, "risk": "medium", "action": "alert"},
+    "dns_tunnel":  {"enabled": true, "risk": "medium", "action": "alert",
+                    "high_confidence": {"risk": "high", "action": "block"}},
+    "oversize":    {"enabled": true, "risk": "low",    "action": "alert"}
+  },
+  "dns_thresholds": {
+    "max_label_length": 40,
+    "min_entropy": 3.5,
+    "min_entropy_length": 24,
+    "allowlist_suffixes": ["in-addr.arpa", "ip6.arpa", "local"]
+  },
+  "capture": {
+    "ports": [21, 25, 587, 2525, 8000],
+    "dns_port": 53,
+    "max_stream_bytes": 2097152,
+    "max_flows": 2000,
+    "idle_timeout_seconds": 120
+  },
+  "proxy": {"max_body_bytes": 5242880},
+  "enforcement": {"tcp_reset": true, "iptables_block": true, "block_seconds": 60}
+}

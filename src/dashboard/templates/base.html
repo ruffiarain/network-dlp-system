@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DLP gateway{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+  <style>
+    body { background: #eef1f5; color: #14213d; }
+    .topbar { background: #14213d; color: #fff; }
+    .panel { background: #fff; border: 1px solid #cfd6e0; border-radius: 4px; }
+    .chain { border-left: 8px solid #067647; }
+    .chain.broken { border-left-color: #b42318; background: #fef3f2; }
+    .links span { display: inline-block; width: 18px; height: 12px; border: 3px solid #067647; border-radius: 8px; margin-right: -4px; }
+    .chain.broken .links span:nth-child(4) { border-color: #b42318; border-style: dotted; }
+    .hash, .value { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: .82rem; }
+    .high, .block { color: #b42318; font-weight: 600; }
+    .medium, .alert-action { color: #b54708; font-weight: 600; }
+    .low, .allow { color: #067647; }
+    td { vertical-align: top; }
+    pre { white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <header class="topbar py-3 mb-4">
+    <div class="container-fluid px-4 d-flex justify-content-between align-items-center">
+      <span class="h5 mb-0">Network DLP gateway, Iqra University</span>
+      {% if session.user %}
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-light">Sign out {{ session.user }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </header>
+  <main class="container-fluid px-4">
+    {% for message in get_flashed_messages() %}<div class="alert alert-warning" role="alert">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
