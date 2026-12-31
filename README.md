@@ -1,6 +1,6 @@
 # Network-Based Data Loss Prevention (DLP) System
-
-8th-semester Network Security project, Iqra University. Use **synthetic data only**, inside an isolated lab.
+**VMware setup (Kali, Ubuntu, Windows Server):** see [SETUP_GUIDE.md](SETUP_GUIDE.md).
+ Network Security project, Iqra University. Use **synthetic data only**, inside an isolated lab.
 
 ## 1. Design
 
